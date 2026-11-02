@@ -2719,8 +2719,8 @@ async function mulaiTryOutPeserta(masterId, tryoutCode, durasiMenit = 60) {
     currentExamQuestions = questions.slice().sort((a, b) => Number(a.id) - Number(b.id));
   }
   
-  console.log("Status Acak Soal (is_random):", isRandom);
-  console.log("Data Soal Dimuat:", currentExamQuestions);
+  //console.log("Status Acak Soal (is_random):", isRandom);
+  //console.log("Data Soal Dimuat:", currentExamQuestions);
 
   activeExamCode = tryoutCode;
   activeExamMasterId = masterId;
@@ -2824,78 +2824,108 @@ function startExamTimer(seconds) {
 }
 
 async function submitJawabanTryOutPeserta() {
-  clearInterval(activeExamTimer);
-  let totalSoal = currentExamQuestions.length;
-  let totalBenar = 0;
-  let detailJawabanList = [];
-
-  currentExamQuestions.forEach(q => {
-    const selected = document.querySelector(`input[name="soal_${q.id}"]:checked`);
-    const userAns = selected ? selected.value.toLowerCase().trim() : '-';
-    const kunciLower = (q.kunci || '').toLowerCase().trim();
-
-    const textAnsMap = {
-      'a': (q.opsi_a || '').toLowerCase().trim(),
-      'b': (q.opsi_b || '').toLowerCase().trim(),
-      'c': (q.opsi_c || '').toLowerCase().trim(),
-      'd': (q.opsi_d || '').toLowerCase().trim()
-    };
-
-    const isCorrect = (userAns === kunciLower || (textAnsMap[userAns] && textAnsMap[userAns] === kunciLower));
-    
-    if (isCorrect) {
-      totalBenar++;
-    }
-
-    // Catat detail per nomor soal
-    detailJawabanList.push({
-      soal_id: q.id,
-      soal: q.soal,
-      image_url: q.image_url || null,
-      opsi_a: q.opsi_a,
-      opsi_b: q.opsi_b,
-      opsi_c: q.opsi_c,
-      opsi_d: q.opsi_d,
-      img_opsi_a: q.img_opsi_a || null,
-      img_opsi_b: q.img_opsi_b || null,
-      img_opsi_c: q.img_opsi_c || null,
-      img_opsi_d: q.img_opsi_d || null,
-      jawaban_user: userAns,
-      kunci_jawaban: kunciLower,
-      is_correct: isCorrect
-    });
-  });
-
-  let totalSalah = totalSoal - totalBenar;
-  let score = Math.round((totalBenar / totalSoal) * 100);
-  let status = score >= 65 ? "Lulus" : "Belum Lulus";
-
-  const payload = {
-    username: currentSessionUser.username,
-    master_id: activeExamMasterId,
-    tryout_code: activeExamCode,
-    total_soal: totalSoal,
-    total_benar: totalBenar,
-    total_salah: totalSalah,
-    score: score,
-    status: status,
-    jawaban_detail: detailJawabanList // <-- SIMPAN DETAIL SOAL & JAWABAN
-  };
-
-  const { error } = await supabaseClient.from('tryout_results').insert([payload]);
-
-  if (error) {
-    alert("⚠️ Gagal menyimpan rekap hasil ke database: " + error.message);
-  } else {
-    alert(`📊 HASIL TRY OUT BERHASIL DICATAT!\n\nJumlah Benar: ${totalBenar} dari ${totalSoal} Soal\nNilai Akhir: ${score}\nStatus: ${status.toUpperCase()}`);
-    
-    loadRiwayatTryOutProfil();
-    if (typeof bukaModalListPaketTryOut === 'function') {
-      bukaModalListPaketTryOut(activeExamMasterId, document.getElementById('modalJudulFolderTryOut')?.innerText || '');
-    }
+  if (!confirm("Apakah Anda yakin ingin menyelesaikan ujian dan mengirimkan jawaban?")) {
+    return;
   }
 
-  document.getElementById('modalPengerjaanTryOut').classList.add('hidden');
+  try {
+    clearInterval(activeExamTimer);
+
+    // 1. Fetch kunci jawaban dari Supabase (khusus saat penilaian)
+    const { data: keys, error: keyErr } = await supabaseClient
+      .from('tryout_questions')
+      .select('id, kunci')
+      .eq('master_id', activeExamMasterId)
+      .eq('tryout_code', activeExamCode);
+
+    if (keyErr || !keys) {
+      throw new Error("Gagal mengambil kunci jawaban untuk penilaian.");
+    }
+
+    // Buat mapping kunci berdasarkan ID soal
+    const keyMap = {};
+    keys.forEach(k => {
+      keyMap[k.id] = (k.kunci || '').toLowerCase().trim();
+    });
+
+    let totalSoal = currentExamQuestions.length;
+    let totalBenar = 0;
+    let detailJawabanList = [];
+
+    // 2. Cocokkan jawaban peserta dengan keyMap
+    currentExamQuestions.forEach(q => {
+      const selected = document.querySelector(`input[name="soal_${q.id}"]:checked`);
+      const userAns = selected ? selected.value.toLowerCase().trim() : '-';
+      const kunciLower = keyMap[q.id] || '-';
+
+      const textAnsMap = {
+        'a': (q.opsi_a || '').toLowerCase().trim(),
+        'b': (q.opsi_b || '').toLowerCase().trim(),
+        'c': (q.opsi_c || '').toLowerCase().trim(),
+        'd': (q.opsi_d || '').toLowerCase().trim()
+      };
+
+      const isCorrect = (userAns !== '-' && (userAns === kunciLower || (textAnsMap[userAns] && textAnsMap[userAns] === kunciLower)));
+      
+      if (isCorrect) {
+        totalBenar++;
+      }
+
+      // Catat detail per nomor soal (Kunci tetap tersimpan di riwayat)
+      detailJawabanList.push({
+        soal_id: q.id,
+        soal: q.soal,
+        image_url: q.image_url || null,
+        opsi_a: q.opsi_a,
+        opsi_b: q.opsi_b,
+        opsi_c: q.opsi_c,
+        opsi_d: q.opsi_d,
+        img_opsi_a: q.img_opsi_a || null,
+        img_opsi_b: q.img_opsi_b || null,
+        img_opsi_c: q.img_opsi_c || null,
+        img_opsi_d: q.img_opsi_d || null,
+        jawaban_user: userAns,
+        kunci_jawaban: kunciLower,
+        is_correct: isCorrect
+      });
+    });
+
+    let totalSalah = totalSoal - totalBenar;
+    let score = totalSoal > 0 ? Math.round((totalBenar / totalSoal) * 100) : 0;
+    let status = score >= 65 ? "Lulus" : "Belum Lulus";
+
+    const payload = {
+      username: currentSessionUser.username,
+      master_id: activeExamMasterId,
+      tryout_code: activeExamCode,
+      total_soal: totalSoal,
+      total_benar: totalBenar,
+      total_salah: totalSalah,
+      score: score,
+      status: status,
+      jawaban_detail: detailJawabanList
+    };
+
+    const { error } = await supabaseClient.from('tryout_results').insert([payload]);
+
+    if (error) {
+      alert("⚠️ Gagal menyimpan rekap hasil ke database: " + error.message);
+    } else {
+      alert(`📊 HASIL TRY OUT BERHASIL DICATAT!\n\nJumlah Benar: ${totalBenar} dari ${totalSoal} Soal\nNilai Akhir: ${score}\nStatus: ${status.toUpperCase()}`);
+      
+      if (typeof loadRiwayatTryOutProfil === 'function') loadRiwayatTryOutProfil();
+      if (typeof loadRiwayatTryOutPeserta === 'function') loadRiwayatTryOutPeserta();
+      
+      if (typeof bukaModalListPaketTryOut === 'function') {
+        bukaModalListPaketTryOut(activeExamMasterId, document.getElementById('modalJudulFolderTryOut')?.innerText || '');
+      }
+    }
+
+    document.getElementById('modalPengerjaanTryOut').classList.add('hidden');
+
+  } catch (err) {
+    alert("Terjadi kesalahan saat memproses jawaban: " + err.message);
+  }
 }
 
 async function loadRiwayatTryOutProfil() {
