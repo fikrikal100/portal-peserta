@@ -2,35 +2,9 @@
 // KONFIGURASI GOOGLE DRIVE API (SERVICE ACCOUNT)
 // ====================================================
 const GDRIVE_CONFIG = {
-  client_email: "portal-mmd-uploader@portal-sertifikat-mmd.iam.gserviceaccount.com",
-  private_key: "-----BEGIN PRIVATE KEY-----\n" +
-    "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDUdqFtrjK/I1YK\n" +
-    "cPHng0wrGm3d0ZuCyicxm8OX/rZV69h2mZDgXbugEnfAYNNzk2DpFoYUXI0C5IAt\n" +
-    "yile+sZEqdHsJRBOHeyJIf3f7E5fNjPY7dA1CqH/zGR5GKK5PpgXsX5GFj5iW2cz\n" +
-    "BJghg4yu2G+jo94aIZyDsCf7WrIRd4LSh7xKPxm5tzf5qVrg/ozHOGUdleWJsSNT\n" +
-    "3D/hwQp7uEw0zQn30KejzDPDIW/2a+IY3F7oTvgGUBYvcF4Lj+YyomkwfdJKtFAB\n" +
-    "X+o1SGw2WcBSRHwBEFGvjuApTrQctoIVlYcvFSD3HUy8QV3bqrF0yGyoA2V7HTi+\n" +
-    "0UWQyI0DAgMBAAECggEAInsOP8qhmbuWXyNtXvFED0q+wd0eq9869SYeXDCOTutz\n" +
-    "ueu6Q29y38ufe607I+qrM6jgIbXTfMCwvL2ucSepvcMBup1ZRBQ/KxJFLW4gWftl\n" +
-    "9rLBs5oCKI13UN/aqM2ryUyY/a7mePf0i6cXOXkr/8RIefpCNWN3DzgrhPN3KrY6\n" +
-    "whE5AhGZnm681/4C10nUEa5z/0szQN4tK7SxzefTRKSaYzvnOgUehoFzHIqqijb/\n" +
-    "KXhzxTVFOOupbR2urq4SIXxls21LLqiqo4lkaDQ3PN3KCFL1C8fTCvhNEP5GFB4R\n" +
-    "nJnWhYM3kRNK3wLH+FqVXO5aV6UKwXwWS0aPZeqpgQKBgQD33/a/K+e0+nmRiIpA\n" +
-    "kjVRx3xWhIg1I2xdk+L0ayZw+4H5pMxF5sTKKQjaJ8SFTDuhc04UrQsMZaph3S8x\n" +
-    "ugADi5yhiNJGw6tLJScmqe7tLuEZKHsIOPVKm9wv/o+LeTLmjy9IIAgkFWwvmX5e\n" +
-    "j710aCu1nWJyBd1NCC5lb4qEUwKBgQDbbYMlqwkIIMK43H9oW2HYOxOg5YQ9osrW\n" +
-    "Q6K0oZm0cnKdeEOF01MYy4o4Dfxfhgw2PNDiNm0qJ5snWnWmGZtrR6XPvxbtWImE\n" +
-    "bA77J2Y32sYuq4tSHXtt1VOQ2IrOd1HKcZ3qWdDil0we6NwNwkkkOLa6K6qd/+qH\n" +
-    "T+Npsqq+kQKBgQCNgfh1rvT6prvcT5zNvCpgY4giREsWOwDUc2bvrnQlsA/Fm0Va\n" +
-    "6qGR39dD48wXZSvtwcvjld5m12trr0AQHWWAoKVsupWA/Je/sJgnRIA4O7kaCbgj\n" +
-    "O5EdZNlRNPxx3WEnqrqNbGv5XZmDmxc/mMPJvualKhJXke2C2pbSJdloLQKBgQC0\n" +
-    "DNhgQEfY84jUR5oD93gCBffFPo+UQ9BMoJMRxMhq2L5TmCtP1GeLIPj5pgBAIa5D\n" +
-    "kwOTmzVYMceOMxv2f2yYSuIz5YjamJu+nSxtyZaGnm2gPgLEDo0JQtKfOBAt+pqS\n" +
-    "k0gQ1EIirCM5+bkXUSTTI/ZMLSiDHUtEXLkuMf0JAQKBgBMQ/QxkpDS7IB+/0Mrl\n" +
-    "e12G9N7UgFLgqp38vPAJZ7xfpLiiXiOwojqF262QsRGgiNI6/L32FMsAA3o3TEyX\n" +
-    "ZVd6XBIhlRNWXwtVZQYcm/gxYkxdyw6iV6+arT1qq7lv3WzHSrtJdpzkcKsRxH9T\n" +
-    "fCLZEu8DeVbwS7Pno0eUsW2c\n" +
-    "-----END PRIVATE KEY-----\n",
+  client_email: "mmd-drive-uploader@portal-sertifikat-mmd-515904.iam.gserviceaccount.com",
+  private_key: "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQD1RwVLhyZ5E0Jp\nrbyTk1mdL90Yzt7+DRCApx5a7RMHP8FthhVPAji7Rtby7u880FevhlVibUO1qknt\nX4EVJhl2qU5H6WQ576vQK5stLkAPNaQQ19JxLovBhZP42Qb8pR8HBISiZdPrifgO\n15Tj55T9J1wgYK9jEbEcEHzTFMwKB7SzNZnfuDhkT+wYx/6dbND9YF/m8U7FCoMY\naKQDeIsqitwhG1Te6Z2S0Z/eFDLGB61z4uTRfPExbzqM6wtkWPJlHO/6Pz0c+vEW\nthxeEBgaAVDkn7MexRsufhtmJWS6hLhy8bCDszS3ZARZMMZTgFgNwVrH6M6ajGFQ\net22om0RAgMBAAECggEAE/rRjRn4wdMWTVp4KoNNwPalqYAsfQBecERsvhZivuvs\nGzpZYQK60VKPbuGUvlzwT51/NhHVeqZg+EOX1buxRk+7TzNNVUTXN5Fdxhvm3vZN\nI4wZGdwjSUPSzmoLXigrM1ykW0A1N5IZEUhxWfFC2y5KHF8T2luWFEWpjV470rMu\nKw4tOVPehIOVi14/4sVqqJLwtWUVjgbcKNXBguUNlY52U0usRvEHuTaIoQ/Gj/x9\n3uMASr9/qJPML9ZVWt6Aaj3614Wt55CmsQErNaKpt3zI0m6+ISULXS4L9xd9BAPi\ncHBy51qcioEtbecehBXlvOfJ2zaTXt/clzSDDDCTuwKBgQD9BVaHdybt6308GKOn\necS00Uw9NEk300pfRe3E7Apk5ESGj+p2+f3ZdhOkkxwfDbE1IW/+mu+O+EGXFrYP\nlP9kpdmwgiHd2ksHMLY0RFbWl7Kq7OcdRF+ib+mCAnNqcw4cO+KuJg6ASPTJSPnO\n7dGgb/DDWamiW84iuUlAkQmsfwKBgQD4KledHSf35sywxSUek7vMYMA6LdXQ1LgA\nvB0bDNp6Qog6Y5xycuWMVKTD/3JgaMGa5wPasTo8maORTgt+nhWdJwoJCrUsLaIE\n0R9gvK0I6qdxhSIIQG7k5JaCpx7BT2eH8G2tVGM6shxGNWyhW9UKZMv5thvBT6K4\niIPdtOZebwKBgFCjneNIt1CGiABaPfZHWcjjF7A99MPlBEP/Dnt/WwSyt6BHR8up\nex0Og84k0IaZH4w2XvI/QPBI8OaNZ3Lp4seaEBowL0j8pILjJH7d9Ospp9jP7gym\n2O/1SO+VhmE70BhxgZpNKLv8BIAOUQeBRhki9BHehrDnH3hzowP/9ZxTAoGAPjEe\nU9mCsrW8hnBhpRAQ+F8mzW2/L96fXk/GW4kVF56k1T0xb90rececoyHZYB/gpRlP\n9faESbuXKksMxmaHtCKceTedv7yP5fUij/O4yYtE+0YKCVdcczB2J7gKFRf5MjAm\nzFFhrMwGGfI5jxachUZNd/8TZZa3iNdtdJppQTECgYBc+ikncj7iaTBYyRvAk7gD\nM9doroCgfLuX+R2yctCBnXWBmgy+KbK005jc94esRAEaOER1oJvuPNEVuJaoHIyf\nlAbR/JB7a4ej2fyOMnmiwL4p2p960C5CPXF9fE8892jpvLtvqx9GdyxKgta2R/Io\nA3BrKgRVLWo2Dv5UT7Y7Iw==\n-----END PRIVATE KEY-----\n",
+  
   folder_id_sertifikat: "143HX8E8QZpKWKPYSYNqpQaOBbWGLlzKS"
 };
 
