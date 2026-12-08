@@ -8,6 +8,77 @@ const GDRIVE_CONFIG = {
   folder_id_sertifikat: "143HX8E8QZpKWKPYSYNqpQaOBbWGLlzKS"
 };
 
+// Helper 1: Membuat Access Token Google Drive dari Service Account
+async function getGDriveAccessToken() {
+  const header = { alg: "RS256", typ: "JWT" };
+  const now = Math.floor(Date.now() / 1000);
+  const claim = {
+    iss: GDRIVE_CONFIG.client_email,
+    scope: "https://www.googleapis.com/auth/drive",
+    aud: "https://oauth2.googleapis.com/token",
+    exp: now + 3600,
+    iat: now
+  };
+
+  const sHeader = JSON.stringify(header);
+  const sClaim = JSON.stringify(claim);
+  const sJWT = KJUR.jws.JWS.sign("RS256", sHeader, sClaim, GDRIVE_CONFIG.private_key);
+
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${sJWT}`
+  });
+
+  const data = await res.json();
+  if (!data.access_token) {
+    throw new Error("Gagal autentikasi Service Account: " + (data.error_description || data.error));
+  }
+  return data.access_token;
+}
+
+// Helper 2: Upload File PDF ke Shared Drive & Set Akses Publik
+async function uploadFileToSharedDrive(file, customFileName, accessToken) {
+  const metadata = {
+    name: customFileName,
+    parents: [GDRIVE_CONFIG.folder_id_sertifikat]
+  };
+
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+  form.append("file", file);
+
+  // Wajib pakai supportsAllDrives=true agar masuk ke Shared Drive (Drive Bersama)
+  const uploadRes = await fetch(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,webViewLink",
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: form
+    }
+  );
+
+  const fileData = await uploadRes.json();
+  if (!fileData.id) {
+    throw new Error(fileData.error?.message || "Gagal mengunggah ke Shared Drive");
+  }
+
+  // Buka izin baca (Anyone with the link) agar peserta bisa klik Unduh PDF tanpa login Google
+  await fetch(
+    `https://www.googleapis.com/drive/v3/files/${fileData.id}/permissions?supportsAllDrives=true`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ role: "reader", type: "anyone" })
+    }
+  );
+
+  return fileData.webViewLink || `https://drive.google.com/file/d/${fileData.id}/view?usp=sharing`;
+}
+
 // ----------------------------------------------------
 // 1. INISIALISASI SUPABASE
 // ----------------------------------------------------
@@ -1003,6 +1074,14 @@ async function uploadSertifikatMasal() {
     return alert("Tidak ditemukan file PDF sertifikat yang valid!");
   }
 
+  // Ambil Access Token Google Drive sekali untuk seluruh batch upload
+  let accessToken = "";
+  try {
+    accessToken = await getGDriveAccessToken();
+  } catch (authErr) {
+    return alert("Gagal terhubung ke Google Drive API: " + authErr.message);
+  }
+
   let sukses = 0;
   let gagalLog = [];
 
@@ -1028,24 +1107,20 @@ async function uploadSertifikatMasal() {
       }
 
       let judulSertifikat = `Sertifikat Pelatihan K3 - ${kodeTrainingDisplay}`;
-      const storagePath = `${matchedUser.username}_${Date.now()}_${pdfFile.name.replace(/\s+/g, '_')}`;
+      const gdriveFileName = `${matchedUser.username}_${kodeTrainingDisplay}_${pdfFile.name.replace(/\s+/g, '_')}`;
       
-      const { error: uploadErr } = await supabaseClient.storage
-        .from('sertifikat')
-        .upload(storagePath, pdfFile, { upsert: true });
+      try {
+        // Upload ke Shared Drive 2 TB
+        const gdriveUrl = await uploadFileToSharedDrive(pdfFile, gdriveFileName, accessToken);
 
-      if (!uploadErr) {
-        const { data: urlData } = supabaseClient.storage
-          .from('sertifikat')
-          .getPublicUrl(storagePath);
-
+        // Simpan link Google Drive ke tabel certificates Supabase
         const { error: insertErr } = await supabaseClient
           .from('certificates')
           .insert([{
             username: matchedUser.username,
             training_id: kodeTrainingDisplay,
             nama_sertifikat: judulSertifikat,
-            url_sertifikat: urlData.publicUrl
+            url_sertifikat: gdriveUrl
           }]);
 
         if (!insertErr) {
@@ -1053,15 +1128,15 @@ async function uploadSertifikatMasal() {
         } else {
           gagalLog.push(`${pdfFile.name} (Gagal catat ke tabel certificates: ${insertErr.message})`);
         }
-      } else {
-        gagalLog.push(`${pdfFile.name} (Gagal upload storage: ${uploadErr.message})`);
+      } catch (uploadErr) {
+        gagalLog.push(`${pdfFile.name} (Gagal upload ke Shared Drive: ${uploadErr.message})`);
       }
     } else {
       gagalLog.push(`${pdfFile.name} (Gagal Match: nama/username tidak cocok)`);
     }
   }
 
-  let pesanHasil = `✅ Selesai memproses ${sukses} dari ${pdfFileList.length} sertifikat!`;
+  let pesanHasil = `✅ Selesai memproses ${sukses} dari ${pdfFileList.length} sertifikat ke Google Drive!`;
   if (gagalLog.length > 0) {
     pesanHasil += `\n\nDetail kendala (${gagalLog.length} file):\n- ` + gagalLog.join('\n- ');
   }
