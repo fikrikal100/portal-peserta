@@ -31,7 +31,7 @@ const GDRIVE_CONFIG = {
     "ZVd6XBIhlRNWXwtVZQYcm/gxYkxdyw6iV6+arT1qq7lv3WzHSrtJdpzkcKsRxH9T\n" +
     "fCLZEu8DeVbwS7Pno0eUsW2c\n" +
     "-----END PRIVATE KEY-----\n",
-  folder_id_sertifikat: "1RFyhPurZf3G1JEo4xkUEKxuyqcNQfA3Q"
+  folder_id_sertifikat: "143HX8E8QZpKWKPYSYNqpQaOBbWGLlzKS"
 };
 
 // ----------------------------------------------------
